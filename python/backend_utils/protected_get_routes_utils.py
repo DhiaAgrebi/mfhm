@@ -1,4 +1,6 @@
-async def get_dashboard_info_if_user_is_authed_properly(session_token):
+from backend_utils.db_utils import get_pool
+
+async def get_user_info_if_user_is_authed_properly(session_token):
     if not session_token:
         return None
     pool = get_pool()

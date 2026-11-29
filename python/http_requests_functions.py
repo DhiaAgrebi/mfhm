@@ -206,3 +206,17 @@ async def process_post_request(incoming_broken_as_dict):
                 append_header_to_body_then_return_post_response,
                 {"Type": "error", "message": f"Unknown POST endpoint: {uri}"},
             )
+
+
+
+from backend_utils.protected_get_routes_utils import get_user_info_if_user_is_properly_authed
+
+
+async def protected_routes_routing(uri, session_token):
+match uri
+case "/protected/get_user_info":
+    response = await get_user_info_if_user_is_properly_authed(session_token)
+
+    if response:
+                
+    

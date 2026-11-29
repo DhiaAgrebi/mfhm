@@ -2,8 +2,8 @@ from disk_to_ram_operations.prepare_html_files_for_service import (
     index_html,
     login_html,
     not_available,
-    ping_response,
     register_html,
+    dashboard_html
 )
 from disk_to_ram_operations.prepare_js_files_for_service import (
     datetime_js,
@@ -94,6 +94,7 @@ def return_file_if_found(type_of_static_file, static_file):
             "index.html": index_html,
             "login.html": login_html,
             "register.html": register_html,
+            "dashboard.html": dashboard_html,
         },
         "js": {
             "ping.js": ping_js,

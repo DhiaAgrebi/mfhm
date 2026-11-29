@@ -52,7 +52,10 @@ async def parse_incoming_then_respond(stream_reader, stream_writer):
  
     response = None
     if method_type == "get":
-        if uri ==  "/" or uri.startswith(("/html/", "/js/", "/css/")):
+
+        if uri.startswith('/favicon'):
+            response = not_available
+        elif uri ==  "/" or uri.startswith(("/html/", "/js/", "/css/")):
             type_of_static_file = incoming_broken_as_dict["type_of_static_file"]
             static_file = incoming_broken_as_dict["static_file"]
             print("$$$$$$$$$$$$$$\nLine 58 in parsing and routing function.\nright before receiving response from return file if found activated\n$$$$$$$$$$")

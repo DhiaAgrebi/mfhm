@@ -39,42 +39,28 @@ async def parse_incoming_then_respond(stream_reader, stream_writer):
     incoming_as_str = headers_text + body_bytes.decode("utf-8")
 
     incoming_broken_as_dict = break_down_incoming(incoming_as_str)
-    print('! ! '* 5)
-    print('line 44 from parsing_and_routing_functions.')
-    print('incoming_as_str sent to break_down_incoming.')
-    print('! ! '* 5)
 
     if incoming_broken_as_dict is None:
-        print('! ! '* 5)
-        print('from line 50 in parsing_and_routing_functions')
-        print('method type is None droppinh down function')
-        print('! ! '* 5)
         stream_writer.close()
         await stream_writer.wait_closed()
         return
 
     method_type = incoming_broken_as_dict["method_type"]
-    uri = incomin_broken_as_dict["uri"]
+    uri = incoming_broken_as_dict["uri"]
     session_token = incoming_broken_as_dict.get("session_token")
     user_is_authed = await session_token_is_valid(session_token)
-    print("! ! "* 5)
-    print("from parsing and routing line 54.\nsession_token", session_token)
-    print("from parsing and routing line 55.\nUser is authed", user_is_authed)
-    print('! ! '* 5)
+ 
     response = None
     if method_type == "get":
-        if uri ==  "/" or uri.startswith(("/html/", "/js", "/css/")):
+        if uri ==  "/" or uri.startswith(("/html/", "/js/", "/css/")):
             type_of_static_file = incoming_broken_as_dict["type_of_static_file"]
             static_file = incoming_broken_as_dict["static_file"]
+            print("$$$$$$$$$$$$$$\nLine 58 in parsing and routing function.\nright before receiving response from return file if found activated\n$$$$$$$$$$")
             response = return_file_if_found(type_of_static_file, static_file)
         elif uri.startswith("/protected"):
-            #there will be a function to call
+            print("Line 71, elif uri.startswith('/protected') activated")
     elif method_type == "post":
         response = await process_post_request(incoming_broken_as_dict)
-        print('! ! '* 5)
-        print('line 72 from parsing_and_routing functions')
-        print('incoming_broken_as_dict is now response from process_post_request')
-        print('! ! '* 5)
     else:
         response = not_available
 

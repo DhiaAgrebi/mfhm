@@ -22,6 +22,7 @@ def break_down_incoming(incoming_as_str):
         return
 
     session_token = None
+    
     for line in headers_part.splitlines():
         if line.lower().startswith("cookie:"):
             print("cookie line found\ncookie line:", line)
@@ -30,7 +31,9 @@ def break_down_incoming(incoming_as_str):
                 if key.strip() == "session_token":
                     session_token = value.strip()
                     break
-        print("Cookie line not found")
+     if not session_token is None:
+        print("Line 35 in http_requests_functions")
+        print("Cookie line isn't present in current_request")
 
 
     
@@ -64,11 +67,9 @@ def break_down_incoming(incoming_as_str):
         }
 
     elif method_type == "post":
-        if not body:
-            print("WARNING! INSIDE ELIF POST BUT NO BODY.")
         parts = incoming_as_str.split("\r\n\r\n", 1)
         body = parts[1] if len(parts) > 1 else ""
-        print("second elif_post_body:", body)
+
         to_be_returned = {
             "method_type": method_type,
             "uri": uri,

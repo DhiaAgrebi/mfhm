@@ -7,6 +7,15 @@ not_available = (
     
 not_available = not_available.encode('utf-8')
 
+unauthorized = (
+    "HTTP/1.1 401 Unauthorized\r\n"
+    "Content-Type:text/plain; charset=utf-8\r\n"
+    "Content-Length: 0\r\n"
+    "Connection: close \r\n"
+    "\r\n")
+unauthorized = unauthorized.encode("utf-8")
+
+
 from pathlib import Path
 
 disk_to_ram_operations_directory = \

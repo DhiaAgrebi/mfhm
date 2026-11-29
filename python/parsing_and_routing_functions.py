@@ -2,6 +2,7 @@ from disk_to_ram_operations.prepare_html_files_for_service import (
     index_html,
     login_html,
     not_available,
+    unauthorized
     register_html,
     dashboard_html
 )
@@ -52,16 +53,17 @@ async def parse_incoming_then_respond(stream_reader, stream_writer):
  
     response = None
     if method_type == "get":
-
         if uri.startswith('/favicon'):
             response = not_available
         elif uri ==  "/" or uri.startswith(("/html/", "/js/", "/css/")):
             type_of_static_file = incoming_broken_as_dict["type_of_static_file"]
             static_file = incoming_broken_as_dict["static_file"]
-            print("$$$$$$$$$$$$$$\nLine 58 in parsing and routing function.\nright before receiving response from return file if found activated\n$$$$$$$$$$")
             response = return_file_if_found(type_of_static_file, static_file)
         elif uri.startswith("/protected"):
-            print("Line 71, elif uri.startswith('/protected') activated")
+            if not user_is_authed:
+                response = unauthorized
+            else:
+                 pass
     elif method_type == "post":
         response = await process_post_request(incoming_broken_as_dict)
     else:

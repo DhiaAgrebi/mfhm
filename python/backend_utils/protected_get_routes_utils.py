@@ -15,11 +15,13 @@ async def get_user_info_if_user_is_authed_properly(session_token):
             """,
             session_token,
         )
+
     if row is None:
         return None
+
     row_as_dict = dict(row)
-    print(row_as_dict)
-    return {
+
+    serialized_data = {
         key: (
             str(value)
             if isinstance(value, uuid.UUID)
@@ -27,3 +29,13 @@ async def get_user_info_if_user_is_authed_properly(session_token):
         )
         for key, value in row_as_dict.items()
     }
+
+    body_bytes = json.dumps(serialized_data).encode("utf-8")
+
+    headers = (
+             "HTTP/1.1 200 OK\r\n"
+             "Content-Type: application/json; charset=utf-8\r\n"
+             f"Content-Length: {len(body_bytes)}\r\n"
+             "Connection: close\r\n"
+             "\r\n").encode("utf-8")
+    return headers + body_bytes

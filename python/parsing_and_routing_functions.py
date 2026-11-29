@@ -2,7 +2,7 @@ from disk_to_ram_operations.prepare_html_files_for_service import (
     index_html,
     login_html,
     not_available,
-    unauthorized
+    unauthorized,
     register_html,
     dashboard_html
 )
@@ -18,6 +18,7 @@ from disk_to_ram_operations.prepare_css_files_for_service import (
 )
 
 from backend_utils.db_utils import session_token_is_valid
+from backend_utils.protected_get_routes_utils import get_user_info_if_user_is_authed_properly
 from http_requests_functions import break_down_incoming, process_post_request
 from termcolor import colored
 
@@ -62,8 +63,8 @@ async def parse_incoming_then_respond(stream_reader, stream_writer):
         elif uri.startswith("/protected"):
             if not user_is_authed:
                 response = unauthorized
-            else:
-                 pass
+            response = await get_user_info_if_user_is_authed_properly(session_token)
+
     elif method_type == "post":
         response = await process_post_request(incoming_broken_as_dict)
     else:

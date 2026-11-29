@@ -54,6 +54,7 @@ async def parse_incoming_then_respond(stream_reader, stream_writer):
         return
 
     method_type = incoming_broken_as_dict["method_type"]
+    uri = incomin_broken_as_dict["uri"]
     session_token = incoming_broken_as_dict.get("session_token")
     user_is_authed = await session_token_is_valid(session_token)
     print("! ! "* 5)
@@ -62,9 +63,12 @@ async def parse_incoming_then_respond(stream_reader, stream_writer):
     print('! ! '* 5)
     response = None
     if method_type == "get":
-        type_of_static_file = incoming_broken_as_dict["type_of_static_file"]
-        static_file = incoming_broken_as_dict["static_file"]
-        response = return_file_if_found(type_of_static_file, static_file)
+        if uri ==  "/" or uri.startswith(("/html/", "/js", "/css/")):
+            type_of_static_file = incoming_broken_as_dict["type_of_static_file"]
+            static_file = incoming_broken_as_dict["static_file"]
+            response = return_file_if_found(type_of_static_file, static_file)
+        elif uri.startswith("/protected"):
+            #there will be a function to call
     elif method_type == "post":
         response = await process_post_request(incoming_broken_as_dict)
         print('! ! '* 5)

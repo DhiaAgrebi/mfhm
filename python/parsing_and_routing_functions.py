@@ -11,6 +11,7 @@ from disk_to_ram_operations.prepare_js_files_for_service import (
     ping_js,
     register_js,
     login_js,
+    dashboard_js,
 )
 
 from disk_to_ram_operations.prepare_css_files_for_service import (
@@ -97,6 +98,7 @@ def return_file_if_found(type_of_static_file, static_file):
             "datetime.js": datetime_js,
             "register.js": register_js,
             "login.js": login_js,
+            "dashboard.js": dashboard_js,
         },
         "css": {
             "style.css": style_css,

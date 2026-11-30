@@ -80,7 +80,7 @@ appropriate_http_header_for_register_html = (
 appropriate_http_header_for_register_html = appropriate_http_header_for_register_html.encode( 'utf-8' )
 register_html = appropriate_http_header_for_register_html + register_html
 
-appropriate_header_html_for_dashboard_html = header_html.replace('@', "صَفحَةُ إِنشَاءُ حِسَابٍ أَو تَسجِيلُ الدُّخُولِ.")
+appropriate_header_html_for_dashboard_html = header_html.replace('@', "Dashboard page")
 
 dashboard_html = html_directory / "dashboard.html"
 dashboard_html = dashboard_html.read_text( encoding='utf-8' )

@@ -1,8 +1,6 @@
 async function fetch_user_info() {
     const user_info_paragraph = document.getElementById("user_info");
-    if (!user_info_paragraph) {
-        return;
-    }
+    user_info_paragraph.innerText(fetch_user_info called)
 
     try {
         const response = await fetch("/protected/user_info", {
@@ -21,5 +19,3 @@ async function fetch_user_info() {
         user_info_paragraph.innerText = "Failed to load user info";
     }
 }
-
-fetch_user_info();

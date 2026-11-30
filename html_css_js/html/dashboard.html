@@ -1,4 +1,3 @@
-
 <section id="dashboard_section">
 
   <nav id="dashboard_sidebar">
@@ -12,8 +11,13 @@
     <section id="dashboard_workspace">
     <div id="user_info"> 
       <h1>This is user info:</h1>
-      <p id="user_email"></p>
-      <p id="created_at"></p>
+      <div id="user_email_div">
+      <p id="user_email_label">عُنوَانُ الحِسَابِ:</p><p id="user_email_p"></p>
+       </div>
+      <div id="user_account_created_at_div">
+        <p id="user_account_created_at_label">تَارِيخُ إِنشَاءِ الحِسَابِ:</p>
+        <p id="user_account_created_at_p"></p>
+      </div>
     </div>
     </section>
 
@@ -22,6 +26,6 @@
 </section>
 
 </main>
-<script src="/js/dashboard.js"></script>
+<script src="/js/dashboard.js" defer></script>
 </body>
 </html>

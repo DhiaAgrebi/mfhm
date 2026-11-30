@@ -1,8 +1,8 @@
 
 async function fetch_user_info() {
     const user_info_div = document.getElementById("user_info");
-    const user_email_p = document.getElementById("user_email");
-
+    const user_email_p = document.getElementById("user_email_p");
+    const user_account_created_at_p = document.getElementById("user_account_created_at_p")
     user_email_p.textContent = "Loading...";
 
     try {
@@ -19,6 +19,7 @@ async function fetch_user_info() {
 
         const user_info = await response.json();
         user_email_p.textContent = user_info["email"];
+        user_account_created_at_p.textContent = user_info["created_at"]
 
     } catch (error) {
         console.error("fetch_user_info failed:", error);

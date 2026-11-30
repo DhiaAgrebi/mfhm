@@ -1,8 +1,9 @@
-async function fetch_user_info() {
-    const user_info_paragraph = document.getElementById("user_info");
-    if (!user_info_paragraph) return;
 
-    user_info_paragraph.textContent = "Loading...";
+async function fetch_user_info() {
+    const user_info_div = document.getElementById("user_info");
+    const user_email_p = document.getElementById("user_email");
+
+    user_email_p.textContent = "Loading...";
 
     try {
         const response = await fetch("/protected/user_info", {
@@ -12,17 +13,17 @@ async function fetch_user_info() {
         });
 
         if (!response.ok) {
-            user_info_paragraph.textContent = "Not authorized";
+            user_email_p.textContent = "Not authorized";
             return;
         }
 
         const user_info = await response.json();
-        user_info_paragraph.textContent = JSON.stringify(user_info);
+        user_email_p.textContent = user_info["email"];
+
     } catch (error) {
         console.error("fetch_user_info failed:", error);
-        user_info_paragraph.textContent = "Failed to load user info";
+        user_email_p.textContent = "Failed to load user info";
     }
 }
 
-// Call at the end of the script
 fetch_user_info();

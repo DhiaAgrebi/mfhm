@@ -18,8 +18,8 @@ async function fetch_user_info() {
         }
 
         const user_info = await response.json();
-        user_email_p.textContent = user_info["email"];
-        user_account_created_at_p.textContent = user_info["created_at"]
+        user_email_p.textContent = user_info["user_email"];
+        user_account_created_at_p.textContent = user_info["user_account_created_at"]
 
     } catch (error) {
         console.error("fetch_user_info failed:", error);

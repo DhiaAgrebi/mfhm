@@ -97,19 +97,19 @@ async def process_post_request(incoming_broken_as_dict):
 
             hashed_payload = await asyncio.to_thread(hash_password, body_as_a_dict)
 
-            email = hashed_payload["user_email"].strip().lower()
-            password_hash = hashed_payload["password"]
+            user_email = hashed_payload["user_email"].strip().lower()
+            user_password_hash = hashed_payload["password"]
 
             async with get_pool().acquire() as conn:
                 try:
                     row = await conn.fetchrow(
                         """
-                        INSERT INTO users (email, password_hash)
+                        INSERT INTO users (user_email, user_password_hash)
                         VALUES ($1, $2)
-                        RETURNING uuid, email, created_at
+                        RETURNING user_uuid, user_email, user_account_created_at
                         """,
-                        email,
-                        password_hash,
+                        user_email,
+                        user_password_hash,
                     )
                 except asyncpg.exceptions.UniqueViolationError:
                     return await asyncio.to_thread(
@@ -146,9 +146,9 @@ async def process_post_request(incoming_broken_as_dict):
             async with get_pool().acquire() as conn:
                 user = await conn.fetchrow(
                     """
-                    SELECT uuid, email, password_hash, created_at
+                    SELECT user_uuid, user_email, user_password_hash, user_account_created_at
                     FROM users
-                    WHERE email = $1
+                    WHERE user_email = $1
                     """,
                     user_email,
                 )
@@ -162,7 +162,7 @@ async def process_post_request(incoming_broken_as_dict):
                 password_ok = await asyncio.to_thread(
                     verify_password,
                     user_password,
-                    user["password_hash"],
+                    user["user_password_hash"],
                 )
 
                 if not password_ok:
@@ -180,18 +180,18 @@ async def process_post_request(incoming_broken_as_dict):
                     VALUES ($1, $2, $3)
                     """,
                     session_token,
-                    user["uuid"],
+                    user["user_uuid"],
                     expires_at,
                 )
 
             serialized_user = {
                 "status": "ok",
                 "user": {
-                    "uuid": str(user["uuid"]),
-                    "email": user["email"],
-                    "created_at": user["created_at"].isoformat()
-                    if isinstance(user["created_at"], datetime.datetime)
-                    else user["created_at"],
+                    "uuid": str(user["user_uuid"]),
+                    "email": user["user_email"],
+                    "created_at": user["user_account_created_at"].isoformat()
+                    if isinstance(user["user_account_created_at"], datetime.datetime)
+                    else user["user_account_created_at"],
                 },
                     "message":"You have been authed",
             }

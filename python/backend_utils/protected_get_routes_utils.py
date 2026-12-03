@@ -10,9 +10,9 @@ async def get_user_info_if_user_is_authed_properly(session_token):
     async with pool.acquire() as conn:
         row = await conn.fetchrow(
             """
-            SELECT "user".uuid, "user".email, "user".created_at, session.expires_at
+            SELECT "user".user_uuid, "user".user_email, "user".user_account_created_at, session.expires_at
             FROM sessions AS session
-            JOIN users AS "user" ON "user".uuid = session.user_uuid
+            JOIN users AS "user" ON "user".user_uuid = session.user_uuid
             WHERE session.token = $1
               AND session.expires_at > NOW()
             """,

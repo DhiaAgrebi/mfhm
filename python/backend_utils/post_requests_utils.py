@@ -38,12 +38,8 @@ def append_header_to_body_then_return_post_response(body, special_headers=None):
     return header_block.encode("utf-8") + body_bytes
     
 def verify_password(plain_password, stored_hash):
-   print("÷"*20)
-   print("from backed_utils.post_resquests_utils, line 40") 
    verdict = bcrypt.checkpw(
         plain_password.encode("utf-8"),
         stored_hash.encode("utf-8"))
-   print('plain==hash:', verdict)
-   print('÷'*20)
-    
+
    return verdict

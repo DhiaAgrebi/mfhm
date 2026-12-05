@@ -28,7 +28,7 @@ async def parse_incoming_then_respond(stream_reader, stream_writer):
     header_bytes = await stream_reader.readuntil(b"\r\n\r\n")
 
     content_length = 0
-    for line in headers_text.split("\r\n")[1:]:
+    for line in header_bytes.decode("utf-8").split("\r\n")[1:]:
         if line.lower().startswith("content-length:"):
             try:
                 content_length = int(line.split(":", 1)[1].strip())
@@ -38,8 +38,10 @@ async def parse_incoming_then_respond(stream_reader, stream_writer):
 
     body_bytes = await stream_reader.readexactly(content_length) if content_length > 0 else b""
 
-    incoming_as_str = headers_bytes.decode("utf-8") + body_bytes.decode("utf-8")
+    incoming_as_str = header_bytes.decode("utf-8") + body_bytes.decode("utf-8")
 
+	#Header + body have been received then converted to str
+	#Now about to be sent to http_requests_functions/break_down_incoming
     incoming_broken_as_dict = break_down_incoming(incoming_as_str)
 
     if incoming_broken_as_dict is None:

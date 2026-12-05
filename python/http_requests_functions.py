@@ -3,7 +3,7 @@ import datetime
 import json
 import uuid
 
-from backend_utils.db_utils import get_pool
+from backend_utils.db_utils import register_user_in_db, get_user_by_email, create_session
 from backend_utils.post_requests_utils import (
     append_header_to_body_then_return_post_response,
     hash_password, verify_password
@@ -73,8 +73,30 @@ def break_down_incoming(incoming_as_str):
     
     return to_be_returned
 
-import asyncpg
 import secrets
+
+
+STATUS_PHRASES = {
+    200: "OK",
+    400: "Bad Request",
+    401: "Unauthorized",
+    404: "Not Found",
+    409: "Conflict",
+}
+
+
+def build_response(status, body, headers=None):
+    body_bytes = json.dumps(body).encode("utf-8")
+    lines = [
+        f"HTTP/1.1 {status} {STATUS_PHRASES[status]}",
+        "Content-Type: application/json; charset=utf-8",
+        f"Content-Length: {len(body_bytes)}",
+        "Connection: close",
+    ]
+    if headers:
+        lines.extend(headers)
+    return ("\r\n".join(lines) + "\r\n\r\n").encode("utf-8") + body_bytes
+
 
 async def process_post_request(incoming_broken_as_dict):
     uri = incoming_broken_as_dict.get("uri")
@@ -85,37 +107,19 @@ async def process_post_request(incoming_broken_as_dict):
             try:
                 body_as_a_dict = json.loads(body)
             except json.JSONDecodeError:
-                return await asyncio.to_thread(
-                    append_header_to_body_then_return_post_response,
-                    {"Type": "error", "message": "Invalid JSON body"},
-                )
+                return build_response(200, {"Type": "error", "message": "Invalid JSON body"})
+                
 
             hashed_payload = await asyncio.to_thread(hash_password, body_as_a_dict)
 
             user_email = hashed_payload["user_email"].strip().lower()
             user_password_hash = hashed_payload["password"]
 
-            async with get_pool().acquire() as conn:
-                try:
-                    row = await conn.fetchrow(
-                        """
-                        INSERT INTO users (user_email, user_password_hash)
-                        VALUES ($1, $2)
-                        RETURNING user_uuid, user_email, user_account_created_at
-                        """,
-                        user_email,
-                        user_password_hash,
-                    )
-                except asyncpg.exceptions.UniqueViolationError:
-                    return await asyncio.to_thread(
-                        append_header_to_body_then_return_post_response,
-                        {"Type": "error", "message": "email already exists"},
-                    )
-
-                print(type(row), "that was the type, now the row itself:", row)
-                row_dict = dict(row)
-                print("now for row_dict", row_dict)
-                serialized_body = {
+            row = await register_user_in_db(user_email, user_password_hash)
+            if row is None:
+                return build_response(200, {"Type": "error", "message": "email already exists"})
+            row_dict = dict(row)
+            serialized_body = {
                     k: (
                         str(v)
                         if isinstance(v, uuid.UUID)
@@ -123,80 +127,47 @@ async def process_post_request(incoming_broken_as_dict):
                     )
                     for k, v in row_dict.items()
                 }
-                return await asyncio.to_thread(
-                    append_header_to_body_then_return_post_response,
-                    serialized_body,
-                )
+            return build_response(200, serialized_body)
 
         case "/login":
             try:
                 body_as_a_dict = json.loads(body)
             except json.JSONDecodeError:
-                return await asyncio.to_thread(
-                    append_header_to_body_then_return_post_response,
-                    {"status": "error", "message": "Invalid JSON body"},
-                )
+                return build_response(200, {"status": "error", "message": "Invalid JSON body"})
 
-            user_email = body_as_a_dict["user_email"]
+            user_email = body_as_a_dict["user_email"].strip().lower()
             user_password = body_as_a_dict["user_password"]
 
-            async with get_pool().acquire() as conn:
-                user = await conn.fetchrow(
-                    """
-                    SELECT user_uuid, user_email, user_password_hash, user_account_created_at
-                    FROM users
-                    WHERE user_email = $1
-                    """,
-                    user_email,
-                )
+            user = await get_user_by_email(user_email)
+            if not user:
+                return build_response(200, {"status": "error", "message": "User not found"})
 
-                if not user:
-                    return await asyncio.to_thread(
-                        append_header_to_body_then_return_post_response,
-                        {"status": "error", "message": "User not found"},
-                    )
-
-                password_ok = await asyncio.to_thread(
-                    verify_password,
-                    user_password,
-                    user["user_password_hash"],
-                )
-
-                if not password_ok:
-                    return await asyncio.to_thread(
-                        append_header_to_body_then_return_post_response,
-                        {"status": "error", "message": "Password incorrect"},
-                    )
-
-                session_token = secrets.token_urlsafe(32)
-                expires_at = datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(days=7)
-
-                await conn.execute(
-                    """
-                    INSERT INTO sessions (token, user_uuid, expires_at)
-                    VALUES ($1, $2, $3)
-                    """,
-                    session_token,
-                    user["user_uuid"],
-                    expires_at,
-                )
-
-            serialized_user = {
-                "status": "ok",
-                "user": {
-                    "uuid": str(user["user_uuid"]),
-                    "email": user["user_email"],
-                    "created_at": user["user_account_created_at"].isoformat()
-                    if isinstance(user["user_account_created_at"], datetime.datetime)
-                    else user["user_account_created_at"],
-                },
-                    "message":"You have been authed",
-            }
-            cookie_header = f"Set-Cookie: session_token={session_token}; HttpOnly; Path=/; SameSite=Lax"
-            return await asyncio.to_thread(
-                append_header_to_body_then_return_post_response,
-                serialized_user, special_headers=[cookie_header]
+            password_ok = await asyncio.to_thread(
+            verify_password, user_password, user["user_password_hash"]
             )
+            if not password_ok:
+                return build_response(200, {"status": "error", "message": "Password incorrect"})
+
+            session_token = secrets.token_urlsafe(32)
+            expires_at = datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(days=7)
+            await create_session(session_token, user["user_uuid"], expires_at)
+
+            created_at = user["user_account_created_at"]
+            serialized_user = {
+              "status": "ok",
+              "user": {
+              "uuid": str(user["user_uuid"]),
+              "email": user["user_email"],
+              "created_at": created_at.isoformat()
+            if isinstance(created_at, datetime.datetime)
+            else created_at,
+                },
+            "message": "You have been authed",
+             }
+            cookie_header = (
+        f"Set-Cookie: session_token={session_token}; HttpOnly; Path=/; SameSite=Lax"
+               )
+            return build_response(200, serialized_user, headers=[cookie_header])
 
         case _:
             return await asyncio.to_thread(

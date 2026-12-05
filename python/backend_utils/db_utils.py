@@ -44,3 +44,45 @@ async def session_token_is_valid(session_token: str | None) -> bool:
             session_token,
         )
     return row is not None
+
+    
+async def register_user_in_db(user_email, user_password_hash):
+            async with get_pool().acquire() as conn:
+                try:
+                    row = await conn.fetchrow(
+                        """
+                        INSERT INTO users (user_email, user_password_hash)
+                        VALUES ($1, $2)
+                        RETURNING user_uuid, user_email, user_account_created_at
+                        """,
+                        user_email,
+                        user_password_hash,
+                    )
+                except asyncpg.exceptions.UniqueViolationError:
+                        return None
+                return row
+        
+
+async def get_user_by_email(user_email):
+    async with get_pool().acquire() as conn:
+        return await conn.fetchrow(
+            """
+            SELECT user_uuid, user_email, user_password_hash, user_account_created_at
+            FROM users
+            WHERE user_email = $1
+            """,
+            user_email,
+        )
+
+
+async def create_session(session_token, user_uuid, expires_at):
+    async with get_pool().acquire() as conn:
+        await conn.execute(
+            """
+            INSERT INTO sessions (token, user_uuid, expires_at)
+            VALUES ($1, $2, $3)
+            """,
+            session_token,
+            user_uuid,
+            expires_at,
+        )

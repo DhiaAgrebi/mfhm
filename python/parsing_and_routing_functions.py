@@ -26,7 +26,6 @@ from termcolor import colored
 
 async def parse_incoming_then_respond(stream_reader, stream_writer):
     header_bytes = await stream_reader.readuntil(b"\r\n\r\n")
-    headers_text = header_bytes.decode("utf-8")
 
     content_length = 0
     for line in headers_text.split("\r\n")[1:]:
@@ -39,7 +38,7 @@ async def parse_incoming_then_respond(stream_reader, stream_writer):
 
     body_bytes = await stream_reader.readexactly(content_length) if content_length > 0 else b""
 
-    incoming_as_str = headers_text + body_bytes.decode("utf-8")
+    incoming_as_str = headers_bytes.decode("utf-8") + body_bytes.decode("utf-8")
 
     incoming_broken_as_dict = break_down_incoming(incoming_as_str)
 

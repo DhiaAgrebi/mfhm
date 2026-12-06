@@ -16,11 +16,12 @@ from disk_to_ram_operations.prepare_js_files_for_service import (
 
 from disk_to_ram_operations.prepare_css_files_for_service import (
     style_css,
+    dashboard_css,
 )
 
 from backend_utils.db_utils import session_token_is_valid
 from backend_utils.protected_get_routes_utils import get_user_info_if_user_is_authed_properly
-from http_requests_functions import break_down_incoming, process_post_request
+from http_requests_functions import break_down_incoming, process_post_request, protected_routes_routing
 from termcolor import colored
 
 
@@ -52,7 +53,6 @@ async def parse_incoming_then_respond(stream_reader, stream_writer):
     method_type = incoming_broken_as_dict["method_type"]
     uri = incoming_broken_as_dict["uri"]
     session_token = incoming_broken_as_dict.get("session_token")
-    user_is_authed = await session_token_is_valid(session_token)
  
     response = None
     if method_type == "get":
@@ -63,9 +63,7 @@ async def parse_incoming_then_respond(stream_reader, stream_writer):
             static_file = incoming_broken_as_dict["static_file"]
             response = return_file_if_found(type_of_static_file, static_file)
         elif uri.startswith("/protected"):
-            if not user_is_authed:
-                response = unauthorized
-            response = await get_user_info_if_user_is_authed_properly(session_token)
+            response = await protected_routes_routing(uri, session_token)
 
     elif method_type == "post":
         response = await process_post_request(incoming_broken_as_dict)
@@ -103,6 +101,7 @@ def return_file_if_found(type_of_static_file, static_file):
         },
         "css": {
             "style.css": style_css,
+            "dashboard.css": dashboard_css
         },
     }
 

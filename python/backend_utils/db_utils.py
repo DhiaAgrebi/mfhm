@@ -86,3 +86,19 @@ async def create_session(session_token, user_uuid, expires_at):
             user_uuid,
             expires_at,
         )
+        
+async def get_user_by_session_token(session_token):
+    if not session_token:
+        return None
+    async with get_pool().acquire() as conn:
+        row = await conn.fetchrow(
+            """
+            SELECT u.user_uuid, u.user_email, u.user_account_created_at, s.expires_at
+            FROM sessions AS s
+            JOIN users AS u ON u.user_uuid = s.user_uuid
+            WHERE s.token = $1
+              AND s.expires_at > NOW()
+            """,
+            session_token,
+        )
+    return dict(row) if row else None

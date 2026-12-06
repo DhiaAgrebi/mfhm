@@ -77,10 +77,18 @@ appropriate_http_header_for_register_html = (
   "Connection: close\r\n"
   "\r\n"
   )
+  
 appropriate_http_header_for_register_html = appropriate_http_header_for_register_html.encode( 'utf-8' )
 register_html = appropriate_http_header_for_register_html + register_html
 
-appropriate_header_html_for_dashboard_html = header_html.replace('@', "صَفحَةُ المَعلومَاتِ حَولَ الحِسَابِ.")
+
+
+appropriate_header_html_for_dashboard_html = (
+    header_html
+    .replace('@', "صَفحَةُ المَعلومَاتِ حَولَ الحِسَابِ.")
+    .replace('[css_placeholder]', "dashboard")
+)
+
 
 dashboard_html = html_directory / "dashboard.html"
 dashboard_html = dashboard_html.read_text( encoding='utf-8' )

@@ -3,9 +3,8 @@ import datetime
 import json
 import uuid
 
-from backend_utils.db_utils import register_user_in_db, get_user_by_email, create_session
+from backend_utils.db_utils import register_user_in_db, get_user_by_email, create_session, get_user_by_session_token
 from backend_utils.post_requests_utils import (
-    append_header_to_body_then_return_post_response,
     hash_password, verify_password
 )
 
@@ -85,18 +84,28 @@ STATUS_PHRASES = {
 }
 
 
-def build_response(status, body, headers=None):
-    body_bytes = json.dumps(body).encode("utf-8")
+def build_response(status, body=None, headers=None):
+    body_bytes = b"" if body is None else json.dumps(body).encode("utf-8")
     lines = [
         f"HTTP/1.1 {status} {STATUS_PHRASES[status]}",
-        "Content-Type: application/json; charset=utf-8",
         f"Content-Length: {len(body_bytes)}",
         "Connection: close",
     ]
+    if body is not None:
+        lines.append("Content-Type: application/json; charset=utf-8")
     if headers:
         lines.extend(headers)
     return ("\r\n".join(lines) + "\r\n\r\n").encode("utf-8") + body_bytes
-
+    
+def serialize_row(row):
+    return {
+        k: (
+            str(v)
+            if isinstance(v, uuid.UUID)
+            else v.isoformat() if isinstance(v, datetime.datetime) else v
+        )
+        for k, v in dict(row).items()
+    }
 
 async def process_post_request(incoming_broken_as_dict):
     uri = incoming_broken_as_dict.get("uri")
@@ -170,22 +179,20 @@ async def process_post_request(incoming_broken_as_dict):
             return build_response(200, serialized_user, headers=[cookie_header])
 
         case _:
-            return await asyncio.to_thread(
-                append_header_to_body_then_return_post_response,
-                {"Type": "error", "message": f"Unknown POST endpoint: {uri}"},
-            )
-
+            return build_response(404)
 
 
 from backend_utils.protected_get_routes_utils import get_user_info_if_user_is_authed_properly
 
 
 async def protected_routes_routing(uri, session_token):
+    user = await get_user_by_session_token(session_token)
+    if user is None:
+        return build_response(401, {"status": "error", "message": "Not authenticated"})
 
-    response = None
     match uri:
         case "/protected/get_user_info":
-            response = await get_user_info_if_user_is_properly_authed(session_token)
-
-    return response
+            return build_response(200, serialize_row(user))
+        case _:
+            return build_response(404)
 

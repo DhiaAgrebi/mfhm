@@ -6,7 +6,7 @@ async function fetch_user_info() {
     user_email_p.textContent = "Loading...";
 
     try {
-        const response = await fetch("/protected/user_info", {
+        const response = await fetch("/protected/get_user_info", {
             method: "GET",
             cache: "no-store",
             credentials: "same-origin",
@@ -19,7 +19,12 @@ async function fetch_user_info() {
 
         const user_info = await response.json();
         user_email_p.textContent = user_info["user_email"];
-        user_account_created_at_p.textContent = user_info["user_account_created_at"]
+        const date = new Date(user_info["user_account_created_at"])
+        const readable = new Intl.DateTimeFormat(undefined, {
+				dateStyle: "medium", // e.g., "Nov 23, 2026"
+				timeStyle: "short",  // e.g., "4:33 PM" (depending on local timezone)
+				}).format(date);
+        user_account_created_at_p.textContent = readable
 
     } catch (error) {
         console.error("fetch_user_info failed:", error);

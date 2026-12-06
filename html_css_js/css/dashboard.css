@@ -1,0 +1,37 @@
+/* Container: 2-column grid. Because the text is RTL, the first item lands on the right. */
+#user_info {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  direction: rtl;
+  margin:15px;
+  padding: 10px;
+  background: #ffffff;
+  border: 1px solid black;
+}
+
+/* Each info box spans two grid rows (label + value) and shares the container's row tracks,
+   so labels line up with labels and values with values across the pair */
+#user_email_div,
+#user_account_created_at_div,
+#user_account_activated_at_div,
+#user_year_ends_at_div {
+  display: grid;
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+  min-width: 0;
+  background: #ffffff;
+}
+
+/* Stack to a single column on narrow screens */
+@media (max-width: 900px) {
+  #user_info {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Phones: 1 column, label / value / label / value */
+@media (max-width: 600px) {
+  #user_info {
+    grid-template-columns: 1fr;
+  }
+}

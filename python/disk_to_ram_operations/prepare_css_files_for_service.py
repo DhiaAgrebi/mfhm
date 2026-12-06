@@ -22,3 +22,18 @@ f"Content-Length: { len( style_css ) }\r\n"
 appropriate_http_header_for_style_css = appropriate_http_header_for_style_css.encode('utf-8')
 
 style_css = appropriate_http_header_for_style_css + style_css
+
+dashboard_css = css_directory / "dashboard.css"
+dashboard_css = dashboard_css.read_text(encoding='utf-8')
+dashboard_css = dashboard_css.encode('utf-8')
+
+appropriate_http_header_for_dashboard_css = (
+"HTTP/1.1 200 OK\r\n"
+"Content-Type: text/css\r\n"
+f"Content-Length: { len( dashboard_css ) }\r\n"
+"Connection: close\r\n"
+"\r\n"
+)
+appropriate_http_header_for_dashboard_css = appropriate_http_header_for_dashboard_css.encode('utf-8')
+
+dashboard_css = appropriate_http_header_for_dashboard_css + dashboard_css

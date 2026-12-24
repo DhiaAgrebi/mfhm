@@ -3,6 +3,7 @@ async function fetch_user_info() {
     const user_info_div = document.getElementById("user_info");
     const user_email_p = document.getElementById("user_email_p");
     const user_account_created_at_p = document.getElementById("user_account_created_at_p")
+    const debugging = document.getElementById("debug_p")
     user_email_p.textContent = "Loading...";
 
     try {
@@ -24,7 +25,7 @@ async function fetch_user_info() {
 				dateStyle: "medium", // e.g., "Nov 23, 2026"
 				timeStyle: "short",  // e.g., "4:33 PM" (depending on local timezone)
 				}).format(date);
-        user_account_created_at_p.textContent = readable
+        user_account_created_at_p.textContent = readable;
 
     } catch (error) {
         console.error("fetch_user_info failed:", error);

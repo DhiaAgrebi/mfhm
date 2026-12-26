@@ -1,8 +1,9 @@
-serverResponseElement = document.getElementById('server_response')
-document.getElementById("register_form_submit_button").addEventListener('click', async function(event) {
-    
+const serverResponseElement = document.getElementById('server_response');
+const registerForm = document.getElementById('register_form');
+
+registerForm.addEventListener('submit', async function (event) {
     event.preventDefault();
-    
+
     const user_email = document.getElementById('register_form_email_input').value;
     const password = document.getElementById('register_form_password_input').value;
 
@@ -24,8 +25,6 @@ document.getElementById("register_form_submit_button").addEventListener('click',
 
         const result = await response.json();
         serverResponseElement.innerText = JSON.stringify(result, null, 2);
-        
-        
 
     } catch (error) {
         console.error("Authentication failed:", error);

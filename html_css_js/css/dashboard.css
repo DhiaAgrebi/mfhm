@@ -7,7 +7,7 @@
 #user_info > div {
   display: flex;
   flex-direction: column;
-  padding: 10px;
+
 }
 
 #user_email_div {
@@ -26,6 +26,55 @@
 #user_year_ends_at_div {
 	border-bottom: 1px solid black;
 	}
+	
+#user_email_label {
+	margin-top: 0px;
+	margin-bottom: 0px;
+	padding-top: 5px;
+	padding-right: 5px;
+   }
+   #user_email_p {
+	margin-top: 0px;
+	margin-bottom: 2px;
+	padding-right: 5px;
+   }
+   #user_account_created_at_label {
+	margin-top: 0px;
+	margin-bottom: 0px;
+	padding-top: 5px;
+	padding-right: 5px;
+   }
+   #user_account_created_at_p { 
+	margin-top: 0px;
+	margin-bottom: 0px;
+	padding-right: 5px;
+   }
+   
+   #user_account_activated_at_label {
+	margin-top: 0px;
+	margin-bottom: 0px;
+	padding-top: 5px;
+	padding-right: 5px;
+   }
+   
+   #user_account_activated_at_p {
+	margin-top: 0px;
+	margin-bottom: 0px;
+	padding-right: 5px;
+   }
+   
+   #user_year_ends_at_label {
+   margin-bottom: 0px;
+   margin-top: 0px;
+   padding-top: 5px;
+   padding-right: 5px;
+   }
+   
+   #user_year_ends_at_p {
+	margin-bottom: 0px;
+	margin-top: 0px;
+	padding-right: 5px;
+    }
 
 /* Tablet: keep horizontal cards, use 2 columns or let them wrap */
 @media (min-width: 768px) {
@@ -43,4 +92,157 @@
 	border-bottom: 1px solid black;
 	border-left: 1px solid black;
 	}
+}
+
+/* =========================================
+   Mobile Base: Stacked Workspace
+   ========================================= */
+
+#main_sidebar_workspace {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 12px;
+}
+
+/* Sidebar */
+#actions_sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border-bottom: 1px solid black;
+  padding-bottom: 12px;
+}
+
+#overview_div,
+#settings_and_signout_div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+#overview_h3 {
+  margin: 0 0 4px 0;
+}
+
+#actions_sidebar button,
+#settings_and_signout_div a {
+  text-align: start; /* flips naturally between ltr and rtl */
+  padding: 6px 8px;
+  cursor: pointer;
+}
+
+/* Main Workspace */
+#main_workspace {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0; /* prevents table/wide children from pushing flex item wider */
+}
+
+#main_workspace_header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid black;
+  padding-bottom: 8px;
+}
+
+#main_workspace_title_h2 {
+  margin: 0;
+}
+
+#main_workspace_body {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* Recap List (Status Counts) */
+#recap_list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+#recap_list li {
+  border: 1px solid black;
+  padding: 8px;
+  text-align: center;
+}
+
+/* Recap Table */
+#recap_table_div {
+  overflow-x: auto; /* horizontal scroll on narrow screens instead of breaking layout */
+}
+
+#recap_table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+#recap_table caption {
+  text-align: start;
+  font-weight: bold;
+  margin-bottom: 6px;
+}
+
+#recap_table th,
+#recap_table td {
+  border: 1px solid black;
+  padding: 6px 8px;
+  text-align: start;
+  white-space: nowrap;
+}
+
+/* Quick Start Templates */
+#quick_start_menu_title_h3 {
+  margin: 0 0 8px 0;
+}
+
+#quick_start_menu_template_buttons {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+
+#quick_start_menu_template_buttons button {
+  padding: 8px;
+  cursor: pointer;
+}
+
+/* =========================================
+   Laptop / Wide Screens: Sidebar + Main Area
+   ========================================= */
+@media (min-width: 1024px) {
+  #main_sidebar_workspace {
+    flex-direction: row;
+    align-items: stretch;
+    gap: 24px;
+    padding: 16px;
+  }
+
+  #actions_sidebar {
+    flex: 0 0 220px; /* fixed 220px sidebar that won't grow or shrink */
+    border-bottom: none;
+    border-inline-end: 1px solid black; /* right border in LTR, left border in RTL */
+    padding-bottom: 0;
+    padding-inline-end: 16px;
+  }
+
+  #settings_and_signout_div {
+    margin-top: auto; /* pins Settings & Sign Out to the bottom of the sidebar */
+  }
+
+  #main_workspace {
+    flex: 1; /* takes all remaining space */
+  }
+
+  #quick_start_menu_template_buttons {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }

@@ -48,7 +48,11 @@ index_html = appropriate_http_header_for_index_html + index_html
 
 login_html = html_directory / "login.html"
 login_html = login_html.read_text( encoding='utf-8' )
-appropriate_header_html_for_login_html = header_html.replace('@', "صَفحَةُ تَسجِيلِ الدُّخُولِ لِحِسَابٍ مُنشَئٍ.")
+appropriate_header_html_for_login_html = (
+		header_html
+		.replace('@', "صَفحَةُ تَسجِيلِ الدُّخُولِ لِحِسَابٍ مُنشَئٍ.")
+		.replace('[css_placeholder]', "login")
+		)
 login_html = appropriate_header_html_for_login_html + login_html
 login_html = login_html.encode( 'utf-8' )
 
@@ -65,7 +69,10 @@ login_html = appropriate_http_header_for_login_html + login_html
 
 register_html = html_directory / "register.html"
 register_html = register_html.read_text( encoding='utf-8' )
-appropriate_header_html_for_register_html = header_html.replace('@', 'صَفحَةُ إِنشَاءِ حِسَابٍ جَدِيدٍ.')
+appropriate_header_html_for_register_html = (header_html
+			.replace('@', 'صَفحَةُ إِنشَاءِ حِسَابٍ جَدِيدٍ.')
+			.replace('[css_placeholder]', "register")
+			)
 register_html = appropriate_header_html_for_register_html + register_html
 
 register_html = register_html.encode( 'utf-8' )

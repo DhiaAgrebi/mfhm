@@ -1,11 +1,11 @@
-const serverResponseElement = document.getElementById("server_response");
-const loginSubmitButton = document.getElementById("login_form_submit_button");
+const loginForm = document.getElementById("login_form");
+const serverResponseElement = document.getElementById("server_response"); // make sure this exists in your HTML
 
-loginSubmitButton.addEventListener("click", async (event) => {
+loginForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   try {
-    const response = await fetch("/login", {
-      method: "POST",
+    const response = await fetch(loginForm.action, {   // uses the form's action attribute
+      method: loginForm.method || "POST",               // uses the form's method attribute
       headers: { "Content-Type": "application/json" },
       credentials: "same-origin",
       body: JSON.stringify({

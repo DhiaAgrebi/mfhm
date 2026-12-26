@@ -1,0 +1,29 @@
+#login_form_section {
+  display: flex;
+  justify-content: center; /* horizontal center */
+  align-items: center;     /* vertical center */
+  padding-top: 8vh;
+  margin-top: 10px;        /* matches your inline style */
+}
+
+#login_form {
+  width: 100%;
+  max-width: 360px;
+}
+
+#login_form_input_div {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+#login_form_input_div_email_div,
+#login_form_input_div_password_div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+#login_form_submit_button_div {
+  margin-top: 14px;
+}

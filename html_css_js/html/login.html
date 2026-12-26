@@ -1,37 +1,33 @@
-<section id="server_response_section">
-  <p id="server_response" style="text-wrap: auto; overflow-wrap: break-word;"></p>
-  <p id="button_clicked" style="text-wrap: auto; overflow-wrap: break-word;"></p>
-</section>
-<section id="login_form_section" style="margin-top: 10px;">
-      
-     <section id="login_form">
-        <div id="login_form_input_div">
-          <div id="login_form_input_div_email_div">
-            <label for="login_form_email_input">البَرِيدُ الإِلِكترُونِي</label>
-            <input id="login_form_email_input" type="email" name="email" required />
-          </div>
-          <div id="login_form_input_div_password_div">
-            <label for="login_form_password_input">كَلِمَةُ المُرورِ</label>
-            <input id="login_form_password_input" type="password" name="password" required />
-          </div>          
-        </div>
-        <div id="login_form_submit_button_div">
-          <button id="login_form_submit_button">
-           تَسجِيلُ الدُّخُولِ
-          </button>
-        </div>
-      </section>
-      
-    </section>
-
-<nav style="margin-top: auto; display: flex;
-    justify-content: center; /*">
+<section id="login_nav">
+  <nav>
       <ul>
         <li>
           <a class="available_link" href="/html/register.html" hreflang="ar"> تَسجِيلُ حِسَابٍ جَدِيدٍ </a>
         </li>
       </ul>
     </nav>
+</section>
+<section id="login_form_section" style="margin-top: 10px;">
+      
+  <form id="login_form" action="/login" method="post">
+    <div id="login_form_input_div">
+      <div id="login_form_input_div_email_div">
+        <label for="login_form_email_input">البَرِيدُ الإِلِكترُونِي</label>
+        <input id="login_form_email_input" type="email" name="email" required />
+      </div>
+      <div id="login_form_input_div_password_div">
+        <label for="login_form_password_input">كَلِمَةُ المُرورِ</label>
+        <input id="login_form_password_input" type="password" name="password" required />
+      </div>
+    </div>
+    <div id="login_form_submit_button_div">
+      <button id="login_form_submit_button" type="submit">
+        تَسجِيلُ الدُّخُولِ
+      </button>
+    </div>
+  </form>
+      
+    </section>
     
   </main>
  <script src="/js/login.js"></script>

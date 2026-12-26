@@ -17,6 +17,8 @@ from disk_to_ram_operations.prepare_js_files_for_service import (
 from disk_to_ram_operations.prepare_css_files_for_service import (
     style_css,
     dashboard_css,
+    login_css,
+    register_css,
 )
 
 from backend_utils.db_utils import session_token_is_valid
@@ -101,7 +103,9 @@ def return_file_if_found(type_of_static_file, static_file):
         },
         "css": {
             "style.css": style_css,
-            "dashboard.css": dashboard_css
+            "dashboard.css": dashboard_css,
+            "login.css": login_css,
+            "register.css": register_css,
         },
     }
 

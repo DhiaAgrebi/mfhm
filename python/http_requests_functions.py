@@ -3,7 +3,7 @@ import datetime
 import json
 import uuid
 
-from backend_utils.db_utils import register_user_in_db, get_user_by_email, create_session, get_user_by_session_token
+from backend_utils.db_utils import register_user_in_db, get_user_by_email, create_session, get_user_by_session_token, delete_session
 from backend_utils.post_requests_utils import (
     hash_password, verify_password
 )
@@ -61,12 +61,10 @@ def break_down_incoming(incoming_as_str):
         }
 
     elif method_type == "post":
-        if not body:
-            return None
         to_be_returned = {
             "method_type": method_type,
             "uri": uri,
-            "body": body,
+            "body": body if body is not None else "",
             "session_token": session_token,
         }
     
@@ -178,6 +176,19 @@ async def process_post_request(incoming_broken_as_dict):
                )
             return build_response(200, serialized_user, headers=[cookie_header])
 
+        case "/logout":
+            session_token = incoming_broken_as_dict.get("session_token")
+            if session_token:
+                await delete_session(session_token)
+
+            cookie_header = (
+                "Set-Cookie: session_token=; HttpOnly; Path=/; SameSite=Lax; Max-Age=0"
+            )
+            return build_response(
+                200,
+                {"status": "ok", "message": "Logged out"},
+                headers=[cookie_header],
+            )
         case _:
             return build_response(404)
 

@@ -15,6 +15,7 @@ async function fetch_user_info() {
 
         if (!response.ok) {
             user_email_p.textContent = "Not authorized";
+            window.location.href = "/html/login.html";
             return;
         }
 
@@ -33,4 +34,16 @@ async function fetch_user_info() {
     }
 }
 
+const sign_out_button = document.getElementById("sign_out_button");
+if (sign_out_button) {
+    sign_out_button.addEventListener("click", async () => {
+        try {
+            await fetch("/logout", { method: "POST", credentials: "same-origin" });
+        } finally {
+            window.location.href = "/html/login.html";
+        }
+    });
+}
+
 fetch_user_info();
+

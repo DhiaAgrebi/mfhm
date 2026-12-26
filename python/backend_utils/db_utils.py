@@ -87,6 +87,16 @@ async def create_session(session_token, user_uuid, expires_at):
             expires_at,
         )
         
+async def delete_session(session_token):
+    async with get_pool().acquire() as conn:
+        await conn.execute(
+            """
+            DELETE FROM sessions
+            WHERE token = $1
+            """,
+            session_token,
+        )
+        
 async def get_user_by_session_token(session_token):
     if not session_token:
         return None
